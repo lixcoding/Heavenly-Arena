@@ -177,11 +177,43 @@ function drawActiveBar(player, x, y){
 const slotP1 = document.getElementById("skillSlot-p1");
 const slotP2 = document.getElementById("skillSlot-p2");
 
+function flashPassiveIcon(slot) {
+    const iconWrap = slot.querySelector(".skill-slot-icon-wrap");
+    const icon = slot.querySelector(".skill-slot-icon");
 
-function flashPassiveSlot(slot) {
-    slot.classList.remove("activated");
-    void slot.offsetWidth;
-    slot.classList.add("activated");
+    if (!iconWrap || !icon || icon.hidden) return;
+
+    const hpContainer = slot.closest(".hp-container");
+
+    // ==============================================
+    // NEGATIVE FLASH + ANGULAR CONFIRMATION
+    // ==============================================
+
+    iconWrap.classList.remove("passive-activated");
+
+    // Reinicia a animação mesmo em ativações consecutivas
+    void iconWrap.offsetWidth;
+
+    iconWrap.classList.add("passive-activated");
+
+    // ==============================================
+    // PLAYER BACKGROUND FLARE
+    // ==============================================
+
+    if (!hpContainer) return;
+
+    const flareClass = slot.id === "skillSlot-p1"
+        ? "flare-p1"
+        : "flare-p2";
+
+    // Remove o flare anterior
+    hpContainer.classList.remove("flare-p1", "flare-p2");
+
+    // Reinicia o efeito
+    void hpContainer.offsetWidth;
+
+    // Dispara a cor correspondente ao jogador
+    hpContainer.classList.add(flareClass);
 }
 
 function updatePassiveSlot(player, slot) {
@@ -199,9 +231,11 @@ function updatePassiveSlot(player, slot) {
 
             const activations = view ? view.activations : 0;
 
-    if (activations > Number(slot.dataset.activations || 0)) {
-        flashPassiveSlot(slot);
-    }
+         
+if (activations > Number(slot.dataset.activations || 0)) {
+    flashPassiveIcon(slot);
+}
+
 
     slot.dataset.activations = activations;
 
